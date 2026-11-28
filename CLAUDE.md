@@ -62,4 +62,6 @@ Rules:
 - Commands (`just --list`): `dev` (compose stack with watch), `api-check` / `web-check` (lint, format check,
   typecheck, tests), `api-fmt` / `web-fmt`, `api-run` / `web-dev` (run on the host), `gen-types` (OpenAPI →
   `frontend/src/api/schema.d.ts`; CI fails if stale).
+- Frontend tests: shared fakes in `frontend/src/test/` (`FakeWebSocket` is stubbed globally by `setup.ts`);
+  assertion helpers are named `expect…` so oxlint's `vitest/expect-expect` counts them.
 - CI: `.github/workflows/` — `api`, `web`, `types`, path-filtered; third-party actions pinned by commit SHA.
