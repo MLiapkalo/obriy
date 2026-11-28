@@ -9,9 +9,8 @@ Current milestone design doc: `docs/milestones/`. Lasting decisions: `docs/adr/`
 
 ## Working agreement
 
-- The owner writes the feature code. Claude helps with system design and architecture decisions,
-  unblocks, reviews diffs and suggests improvements. Claude writes code only when explicitly asked
-  (boilerplate/config is fine on request).
+- Claude implements tasks in small, reviewable steps; the owner makes the design and architecture decisions
+  and reviews every diff. Which pieces the owner writes is agreed per task.
 - Workflow per milestone: design session → `docs/milestones/Mx-*.md` (contracts + tasks) → one branch/PR per task →
   review → close-out (fill "As built / retro", tick ROADMAP).
 - When implementation deviates from the design doc, update the doc in the same PR.
