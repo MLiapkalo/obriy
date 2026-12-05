@@ -58,6 +58,8 @@ Rules:
 
 - Python 3.14, `uv` workspace, `ruff` (lint + format), `mypy --strict`, `pytest`.
 - Frontend: Node 22 (exact version pinned via `devEngines.runtime`), `pnpm` 12, TypeScript 7, Vite, oxlint (type-aware), Prettier, Vitest.
+- UI: shadcn/ui (React Aria base) on Tailwind CSS v4 (ADR 0002). Add components with `pnpm exec shadcn add <name>`
+  in `frontend/` (CLI version from `package.json`) → `src/components/ui/`; import via the `@/` alias (→ `src/`).
 - `just` as the task runner; Docker Compose for local stack.
 - Commands (`just --list`): `dev` (compose stack with watch), `api-check` / `web-check` (lint, format check,
   typecheck, tests), `api-fmt` / `web-fmt`, `api-run` / `web-dev` (run on the host), `gen-types` (OpenAPI →
