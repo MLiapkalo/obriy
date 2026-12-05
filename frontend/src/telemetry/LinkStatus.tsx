@@ -13,7 +13,9 @@ export function LinkStatus() {
   const status = useStore(telemetryStore, (state) => state.status);
   return (
     <Badge variant={VARIANTS[status]}>
-      <output data-status={status}>Link: {status}</output>
+      <output aria-label="Telemetry link" data-status={status}>
+        Link: {status}
+      </output>
     </Badge>
   );
 }

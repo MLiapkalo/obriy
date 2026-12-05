@@ -26,7 +26,7 @@ describe('HealthStatus', () => {
 
     renderWithQueryClient(<HealthStatus />);
 
-    expect(await screen.findByText('API: ok · DB: ok')).toBeInTheDocument();
+    expect(await screen.findByText('API: ok · DB: ok')).toHaveAccessibleName('API health');
   });
 
   it('shows DB error on 503', async () => {
@@ -34,7 +34,7 @@ describe('HealthStatus', () => {
 
     renderWithQueryClient(<HealthStatus />);
 
-    expect(await screen.findByText('API: ok · DB: error')).toBeInTheDocument();
+    expect(await screen.findByText('API: ok · DB: error')).toHaveAccessibleName('API health');
   });
 
   it('shows API error on 502', async () => {
@@ -42,6 +42,6 @@ describe('HealthStatus', () => {
 
     renderWithQueryClient(<HealthStatus />);
 
-    expect(await screen.findByText('API: Error')).toBeInTheDocument();
+    expect(await screen.findByText('API: Error')).toHaveAccessibleName('API health');
   });
 });
