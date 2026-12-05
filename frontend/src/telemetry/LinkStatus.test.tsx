@@ -16,6 +16,6 @@ describe('LinkStatus', () => {
   ])('shows correct status for %s', (status, expectedText) => {
     telemetryStore.setState({ status });
     render(<LinkStatus />);
-    expect(screen.getByText(expectedText)).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Telemetry link' })).toHaveTextContent(expectedText);
   });
 });
