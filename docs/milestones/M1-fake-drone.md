@@ -193,7 +193,7 @@ Plain `def`: calling an async generator function returns the iterator without `a
 | 3 | `TelemetryBroadcaster` + reader task in `lifespan` (start, cancel, retry after 1 s) | Tests: two subscribers get the same messages; full queue keeps newest 10; reader recovers after the stream raises | ✅ [#11](https://github.com/MLiapkalo/obriy/pull/11) |
 | 4 | WS endpoint `/api/ws/telemetry` (TaskGroup send/receive, unsubscribe in `finally`); Vite proxy `ws: true` | `TestClient` + scripted vehicle: two clients receive the same messages, disconnect removes the subscription; messages visible in browser devtools | ✅ [#12](https://github.com/MLiapkalo/obriy/pull/12) |
 | 5 | `TelemetryClient` + Zustand store + status indicator + `useTelemetryConnection()` | Vitest with fake timers and fake WebSocket: backoff grows/caps/resets, stale after 1 s, forced reconnect after 5 s; demo step 3 | ✅ [#13](https://github.com/MLiapkalo/obriy/pull/13) |
-| 6 | HUD: altitude, speed, heading, battery via selectors; greyed while `lost` or `connecting` | Component test: store values render; greyed state | |
+| 6 | HUD: altitude, speed, heading, battery via selectors; greyed while `lost` or `connecting` | Component test: store values render; greyed state | ✅ [#14](https://github.com/MLiapkalo/obriy/pull/14) |
 | 7 | Map: `maplibre-gl`, rotated drone icon, 30 s trail, home marker, optional `VITE_BASEMAP_URL` raster layer + attribution | Unit test for trail logic (append, keep last 300); demo steps 1–2 | |
 | 8 | Close-out: README (env vars, demo), retro, tick ROADMAP | Demo passes from a fresh clone | |
 
