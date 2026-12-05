@@ -9,7 +9,8 @@ mission planning, vehicle commands, flight recording and replay, live video — 
 
 ## Architecture
 
-- `frontend/` — React + TypeScript (Vite). API types are generated from the API's OpenAPI spec.
+- `frontend/` — React + TypeScript (Vite), UI from shadcn/ui components on Tailwind CSS (ADR 0002). API types are
+  generated from the API's OpenAPI spec.
 - `services/api/` — FastAPI modular monolith on Postgres (async SQLAlchemy). Currently health endpoints only;
   domain modules arrive with later milestones.
 - `packages/contracts/` — shared message schemas (Pydantic), a uv workspace member used by the API; injected
@@ -37,6 +38,9 @@ Defaults need no configuration; to override database credentials or the fake dro
 Running checks on the host needs [uv](https://docs.astral.sh/uv/), [pnpm](https://pnpm.io/) and
 [just](https://just.systems/). Exact versions are pinned in the repo: uv via `required-version` in
 `pyproject.toml`, pnpm and Node via `devEngines` in `frontend/package.json`.
+
+VS Code: install the recommended TypeScript 7 extension (`.vscode/extensions.json`); the built-in TypeScript is
+6.x and reports errors the project's TypeScript 7 doesn't.
 
 | Command | What it does |
 |---|---|

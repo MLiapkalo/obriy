@@ -213,7 +213,7 @@ Scope:
 
 ## Progress
 
-**Current focus:** M1 — Fake drone on a map; tasks 1–4 done, task 5 in review (PR #13: client, reconnect, watchdog, status indicator, tests); next: merge, then task 6 (HUD).
+**Current focus:** M1 — Fake drone on a map; tasks 1–5 done; task 6 (HUD) in progress; next: task 7 (map).
 
 - [x] M0 — Skeleton
 - [~] M1 — Fake drone on a map

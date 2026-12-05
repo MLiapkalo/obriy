@@ -76,7 +76,9 @@ newest sample; history is M2. Rate: 10 Hz.
 - **Backoff**: wait = `min(10 s, 0.5 s · 2^attempt) · Math.random()` (full jitter); attempt resets on `open`.
 - **Rendering**: HUD and status read the store through selectors and re-render only when their value changes.
   The map component renders once; an effect uses `store.subscribe` to move the marker (`setLngLat([lon, lat])`,
-  rotation = heading) and update the trail source. While the link is lost, last known values stay visible, greyed.
+  rotation = heading) and update the trail source. Last known values stay visible; the HUD greys them while `lost`
+  or `connecting` (a retry after a loss passes through `connecting`), not while `stale` — a short freeze shows in
+  the status indicator.
 - **Map**: `maplibre-gl` used directly (bundled from npm, no CDN). Layers: drone icon rotated by heading, trail
   (last 30 s = 300 positions), home marker. Starts centred on home at zoom ~16, no auto-follow. Basemap: plain
   background by default; if `VITE_BASEMAP_URL` is set, a raster tile layer from that URL template plus an
@@ -178,6 +180,7 @@ Plain `def`: calling an async generator function returns the iterator without `a
 - **`TelemetryClient` class + Zustand** instead of the roadmap's "`useTelemetry` hook with reconnect": one
   connection per app, tests without React, no StrictMode double-connect. TanStack Query stays for REST.
 - **Map updates bypass React rendering** (`store.subscribe` → MapLibre calls); only HUD/status re-render.
+- **UI components: shadcn/ui on Tailwind** (added in task 6; HUD in a `Card`, link status as a `Badge`): see ADR 0002.
 - **Basemap: plain by default, optional online raster via `VITE_BASEMAP_URL`.** Keeps the no-internet rule by
   default; self-hosted offline tiles (PMTiles) stay in M7.
 
@@ -189,8 +192,8 @@ Plain `def`: calling an async generator function returns the iterator without `a
 | 2 | Fake drone: `VehicleLink` Protocol, `FakeVehicle.state_at`, `telemetry()` async generator, `FAKE_HOME_*` settings | Tests: position/heading at t=0 and after a quarter lap, battery cycle restarts, stream yields 3 ordered samples | ✅ [#10](https://github.com/MLiapkalo/obriy/pull/10) |
 | 3 | `TelemetryBroadcaster` + reader task in `lifespan` (start, cancel, retry after 1 s) | Tests: two subscribers get the same messages; full queue keeps newest 10; reader recovers after the stream raises | ✅ [#11](https://github.com/MLiapkalo/obriy/pull/11) |
 | 4 | WS endpoint `/api/ws/telemetry` (TaskGroup send/receive, unsubscribe in `finally`); Vite proxy `ws: true` | `TestClient` + scripted vehicle: two clients receive the same messages, disconnect removes the subscription; messages visible in browser devtools | ✅ [#12](https://github.com/MLiapkalo/obriy/pull/12) |
-| 5 | `TelemetryClient` + Zustand store + status indicator + `useTelemetryConnection()` | Vitest with fake timers and fake WebSocket: backoff grows/caps/resets, stale after 1 s, forced reconnect after 5 s; demo step 3 | 🚧 [#13](https://github.com/MLiapkalo/obriy/pull/13) (in review) |
-| 6 | HUD: altitude, speed, heading, battery via selectors; greyed when link lost | Component test: store values render; greyed state | |
+| 5 | `TelemetryClient` + Zustand store + status indicator + `useTelemetryConnection()` | Vitest with fake timers and fake WebSocket: backoff grows/caps/resets, stale after 1 s, forced reconnect after 5 s; demo step 3 | ✅ [#13](https://github.com/MLiapkalo/obriy/pull/13) |
+| 6 | HUD: altitude, speed, heading, battery via selectors; greyed while `lost` or `connecting` | Component test: store values render; greyed state | |
 | 7 | Map: `maplibre-gl`, rotated drone icon, 30 s trail, home marker, optional `VITE_BASEMAP_URL` raster layer + attribution | Unit test for trail logic (append, keep last 300); demo steps 1–2 | |
 | 8 | Close-out: README (env vars, demo), retro, tick ROADMAP | Demo passes from a fresh clone | |
 
