@@ -213,7 +213,7 @@ Scope:
 
 ## Progress
 
-**Current focus:** M1 — Fake drone on a map; tasks 1–6 done; task 7 (map) in progress; next: task 8 (close-out).
+**Current focus:** M1 — Fake drone on a map; tasks 1–7 done; next: task 8 (close-out).
 
 - [x] M0 — Skeleton
 - [~] M1 — Fake drone on a map
