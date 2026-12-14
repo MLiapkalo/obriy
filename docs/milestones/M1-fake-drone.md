@@ -78,11 +78,13 @@ newest sample; history is M2. Rate: 10 Hz.
   The map component renders once; an effect uses `store.subscribe` to move the marker (`setLngLat([lon, lat])`,
   rotation = heading) and update the trail source. Last known values stay visible; the HUD greys them while `lost`
   or `connecting` (a retry after a loss passes through `connecting`), not while `stale` — a short freeze shows in
-  the status indicator.
-- **Map**: `maplibre-gl` used directly (bundled from npm, no CDN). Layers: drone icon rotated by heading, trail
-  (last 30 s = 300 positions), home marker. Starts centred on home at zoom ~16, no auto-follow. Basemap: plain
-  background by default; if `VITE_BASEMAP_URL` is set, a raster tile layer from that URL template plus an
-  attribution line.
+  the status indicator. The drone icon and trail turn grey under the same condition.
+- **Trail after a lost link**: the old trail stays visible during the outage; the first sample after the reconnect
+  starts a new one, so the map never draws a straight line through places the drone didn't fly.
+- **Map**: `maplibre-gl` used directly (bundled from npm, no CDN). Layers: drone icon rotated by heading, trail (last
+  30 s = 300 positions), home marker. Centred on home once, at zoom 15, when the first sample with a home arrives; no
+  auto-follow. Basemap: plain background by default; if `VITE_BASEMAP_URL` is set, a raster tile layer from that URL
+  template plus an attribution line.
 
 ## 3. Contracts
 
@@ -208,8 +210,9 @@ Plain `def`: calling an async generator function returns the iterator without `a
 
 ## 6. Open questions
 
-- **Smoothing between samples** (interpolating the marker between 10 Hz updates): not in M1; revisit if motion looks
-  jumpy.
+- **Smoothing between samples** (interpolating the marker between 10 Hz updates): not in M1. Subpixel marker placement
+  is smooth enough at the default zoom; steps show when zoomed in. If revisited, interpolate between received
+  positions (~0.1 s delay) rather than predict ahead.
 - **Vehicle link status** ("API reachable, drone silent"): M5 adds a backend-reported link state; until then the
   client's 5 s forced reconnect would churn in that case.
 - **Drop policy for event messages**: M4 adds a separate path for messages that must not be dropped.
