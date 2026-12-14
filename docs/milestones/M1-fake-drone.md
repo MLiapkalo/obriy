@@ -187,6 +187,8 @@ Plain `def`: calling an async generator function returns the iterator without `a
 - **`TelemetryClient` class + Zustand** instead of the roadmap's "`useTelemetry` hook with reconnect": one
   connection per app, tests without React, no StrictMode double-connect. TanStack Query stays for REST.
 - **Map updates bypass React rendering** (`store.subscribe` → MapLibre calls); only HUD/status re-render.
+- **The map sits in an error boundary** (added in task 7): MapLibre throws when WebGL2 is unavailable, and an uncaught
+  error would remove the whole UI. The HUD and link status stay usable; the map area shows "Map unavailable".
 - **UI components: shadcn/ui on Tailwind** (added in task 6; HUD in a `Card`, link status as a `Badge`): see ADR 0002.
 - **Basemap: plain by default, optional online raster via `VITE_BASEMAP_URL`.** Keeps the no-internet rule by
   default; self-hosted offline tiles (PMTiles) stay in M7.

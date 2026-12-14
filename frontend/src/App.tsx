@@ -1,4 +1,6 @@
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { HealthStatus } from './health/HealthStatus';
+import { MapView } from './map/MapView';
 import { Hud } from './telemetry/Hud';
 import { LinkStatus } from './telemetry/LinkStatus';
 import { useTelemetryConnection } from './telemetry/useTelemetryConnection';
@@ -12,6 +14,11 @@ function App() {
       <HealthStatus />
       <LinkStatus />
       <Hud />
+      <div className="h-96">
+        <ErrorBoundary fallback={<p role="alert">Map unavailable</p>}>
+          <MapView />
+        </ErrorBoundary>
+      </div>
     </main>
   );
 }

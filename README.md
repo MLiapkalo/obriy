@@ -33,6 +33,10 @@ Open http://localhost:5173. The API is on http://localhost:8000 (`/docs` for Ope
 Defaults need no configuration; to override database credentials or the fake drone's home position
 (`FAKE_HOME_LAT` / `FAKE_HOME_LON`, the centre of its circle), copy `.env.example` to `.env`.
 
+The map has a plain background by default and makes no external requests. To show OpenStreetMap-based tiles, set
+`VITE_BASEMAP_URL` to a raster tile URL template, e.g. `https://tile.openstreetmap.org/{z}/{x}/{y}.png`: in `.env` for
+`just dev`, or in the shell for `just web-dev`.
+
 ## Development
 
 Running checks on the host needs [uv](https://docs.astral.sh/uv/), [pnpm](https://pnpm.io/) and
