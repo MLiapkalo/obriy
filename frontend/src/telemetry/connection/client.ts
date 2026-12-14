@@ -58,7 +58,6 @@ export class TelemetryClient {
       'open',
       () => {
         this.attempt = 0;
-        this.store.setState({ status: 'live' });
       },
       { signal: this.abortController.signal },
     );
