@@ -11,9 +11,9 @@ and in a HUD, and survives the backend going away.
 Demo, from a clean clone:
 
 1. `just dev` → open `http://localhost:5173` → a drone icon flies a 200 m circle around home (Kyiv by default),
-   leaving a trail; the HUD shows altitude, speed, heading and battery, updating 10×/s; status shows **Link OK**.
+   leaving a trail; the HUD shows altitude, speed, heading and battery, updating 10×/s; status shows **Link: live**.
 2. Open a second tab → both tabs show the drone at the same position.
-3. `docker compose stop api` → within ~1 s both tabs show **Link lost**, last known values greyed out.
+3. `docker compose stop api` → within ~1 s both tabs show **Link: lost**, last known values greyed out.
    `docker compose start api` → both tabs reconnect within ~10 s, without a page reload.
 
 ## 2. Design
