@@ -76,11 +76,11 @@ describe('TelemetryClient', () => {
       expect(store.getState().status).toBe('connecting');
     });
 
-    it('is live after the socket opens', () => {
-      expect(store.getState().status).not.toBe('live'); // "open" event of a socket moves status to "live", until the event the status is not "live"
-
+    it('is live after the first sample, not when the socket opens', () => {
       currentSocket().open();
+      expect(store.getState().status).toBe('connecting');
 
+      currentSocket().receive(telemetryMessage);
       expect(store.getState().status).toBe('live');
     });
 
@@ -108,6 +108,7 @@ describe('TelemetryClient', () => {
 
     it('goes stale after 1s without messages', () => {
       currentSocket().open();
+      currentSocket().receive(telemetryMessage);
 
       vi.advanceTimersByTime(STALE_AFTER_MS - 1); // 1ms before stale
       expect(store.getState().status).toBe('live');
@@ -132,6 +133,7 @@ describe('TelemetryClient', () => {
     it('closes the socket and reconnects after 5s without messages', () => {
       const firstSocket = currentSocket();
       firstSocket.open();
+      firstSocket.receive(telemetryMessage);
 
       vi.advanceTimersByTime(RECONNECT_AFTER_MS - 1);
       expect(store.getState().status).toBe('stale');
@@ -145,6 +147,16 @@ describe('TelemetryClient', () => {
       vi.advanceTimersByTime(BACKOFF_DELAY_BASE_MS);
       expect(FakeWebSocket.instances).toHaveLength(2);
       expect(store.getState().status).toBe('connecting');
+    });
+
+    it('is never live when the socket opens but sends nothing', () => {
+      currentSocket().open();
+
+      vi.advanceTimersByTime(RECONNECT_AFTER_MS - 1);
+      expect(store.getState().status).toBe('connecting');
+
+      vi.advanceTimersByTime(1);
+      expect(store.getState().status).toBe('lost');
     });
 
     it('reconnects after 5s when the socket never opens', () => {

@@ -69,7 +69,6 @@ describe('trackDrone', () => {
     changeStatus('lost', 'connecting', 'lost', 'connecting');
     expect(drone.drawTrail).toHaveBeenLastCalledWith([[30.1, 50.1]]);
 
-    changeStatus('live');
     receive(30.9, 50.9);
     expect(drone.drawTrail).toHaveBeenLastCalledWith([[30.9, 50.9]]);
   });

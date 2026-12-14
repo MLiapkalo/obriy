@@ -67,8 +67,8 @@ newest sample; history is M2. Rate: 10 Hz.
 - **`TelemetryClient`** (plain TS class, `src/telemetry/`): owns the WebSocket, reconnect backoff and staleness
   timer; writes into a Zustand store. Testable without React.
 - **`useTelemetryConnection()`**: called once in `App`; its effect calls `client.start()` / `client.stop()`.
-- **Status**: `connecting` (opening) · `live` (open, messages arriving) · `stale` (open, no message > 1 s) ·
-  `lost` (closed, retry scheduled). After 5 s of silence the client closes the socket and reconnects (catches
+- **Status**: `connecting` (opening, or open with no sample yet) · `live` (samples arriving) · `stale` (was live,
+  no message > 1 s) · `lost` (closed, retry scheduled). After 5 s of silence the client closes the socket and reconnects (catches
   half-open connections). Staleness uses the browser's receive time, never `ts` (clock skew).
 - **Silence watchdog**: one timer per socket, armed in `connect()` and re-armed on every message; phase 1 (1 s)
   sets `stale` only if `live`, phase 2 (5 s total) forces the reconnect. Arming at `connect()` rather than `open`
@@ -196,6 +196,9 @@ Plain `def`: calling an async generator function returns the iterator without `a
   drift check.
 - **`TelemetryClient` class + Zustand** instead of the roadmap's "`useTelemetry` hook with reconnect": one
   connection per app, tests without React, no StrictMode double-connect. TanStack Query stays for REST.
+- **`live` starts with the first sample, not with the open socket** (changed at close-out): an open socket only proves
+  that the API accepted the connection. If the API accepts connections but sends nothing, the old values stay greyed
+  instead of looking current after every reconnect.
 - **Map updates bypass React rendering** (`store.subscribe` → MapLibre calls); only HUD/status re-render.
 - **The map sits in an error boundary** (added in task 7): MapLibre throws when WebGL2 is unavailable, and an uncaught
   error would remove the whole UI. The HUD and link status stay usable; the map area shows "Map unavailable".
@@ -221,9 +224,6 @@ Plain `def`: calling an async generator function returns the iterator without `a
 - **Smoothing between samples** (interpolating the marker between 10 Hz updates): not in M1. Subpixel marker placement
   is smooth enough at the default zoom; steps show when zoomed in. If revisited, interpolate between received
   positions (~0.1 s delay) rather than predict ahead.
-- **`live` before the first sample**: the client sets `live` when the socket opens, not when a sample arrives. If the
-  API accepts connections but sends nothing, each reconnect shows `live` with the old values for about 1 s. Option:
-  stay `connecting` until the first sample.
 - **Vehicle link status** ("API reachable, drone silent"): M5 adds a backend-reported link state; until then the
   client's 5 s forced reconnect would churn in that case.
 - **Drop policy for event messages**: M4 adds a separate path for messages that must not be dropped.
