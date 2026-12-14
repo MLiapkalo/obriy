@@ -1,7 +1,8 @@
 import type { StoreApi } from 'zustand/vanilla';
-import { isLinkDown, type TelemetryState } from '../telemetry/store';
+import { isLinkDown, type TelemetryState } from '@/telemetry/store';
 import type { DroneLayer } from './droneLayer';
-import { appendToTrail, type LngLat } from './trail';
+import type { LngLat } from '../lngLat';
+import { appendToTrail } from './trail';
 
 export function trackDrone(store: StoreApi<TelemetryState>, drone: DroneLayer): () => void {
   let trail: LngLat[] = [];

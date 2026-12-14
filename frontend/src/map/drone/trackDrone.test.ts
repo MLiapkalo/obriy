@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoreApi } from 'zustand/vanilla';
-import { createTelemetryStore, type LinkStatus, type TelemetryState } from '../telemetry/store';
-import { sampleTelemetry } from '../test/telemetry';
+import { createTelemetryStore, type LinkStatus, type TelemetryState } from '@/telemetry/store';
+import { sampleTelemetry } from '@/test/telemetry';
 import type { DroneLayer } from './droneLayer';
 import { trackDrone } from './trackDrone';
 

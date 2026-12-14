@@ -9,9 +9,9 @@ import {
   TelemetryClient,
   type TelemetryMessage,
 } from './client';
-import { createTelemetryStore, type TelemetryState } from './store';
-import { currentSocket, FakeWebSocket } from '../test/fakeWebSocket';
-import { sampleTelemetry } from '../test/telemetry';
+import { createTelemetryStore, type TelemetryState } from '../store';
+import { currentSocket, FakeWebSocket } from '@/test/fakeWebSocket';
+import { sampleTelemetry } from '@/test/telemetry';
 
 const noJitter = () => 1;
 const quarterJitter = () => 0.25;

@@ -1,4 +1,4 @@
-import type { Telemetry } from '../telemetry/store';
+import type { Telemetry } from '@/telemetry/store';
 
 export const sampleTelemetry: Telemetry = {
   vehicle_id: 'fake-1',

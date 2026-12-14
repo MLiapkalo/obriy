@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { sampleTelemetry } from '../test/telemetry';
+import { sampleTelemetry } from '@/test/telemetry';
 import { NO_VALUE } from './format';
 import { Hud } from './Hud';
-import { telemetryStore, type LinkStatus } from './store';
+import { telemetryStore, type LinkStatus } from '../store';
 
 describe('Hud', () => {
   beforeEach(() => {

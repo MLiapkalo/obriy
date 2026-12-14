@@ -1,6 +1,6 @@
 import type { StoreApi } from 'zustand/vanilla';
-import type { components } from '../api/schema';
-import type { TelemetryState } from './store';
+import type { components } from '@/api/schema';
+import type { TelemetryState } from '../store';
 
 export type TelemetryMessage = components['schemas']['TelemetryMessage'];
 

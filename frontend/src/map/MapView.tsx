@@ -2,11 +2,12 @@ import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useEffect, useRef } from 'react';
-import { telemetryStore } from '../telemetry/store';
-import { centerOnHome } from './centerOnHome';
-import { createDroneLayer } from './droneLayer';
+import { telemetryStore } from '@/telemetry/store';
+import { createDroneLayer } from './drone/droneLayer';
+import { createHomeLayer } from './home/homeLayer';
 import { createMapStyle } from './style';
-import { trackDrone } from './trackDrone';
+import { trackDrone } from './drone/trackDrone';
+import { trackHome } from './home/trackHome';
 
 setWorkerUrl(workerUrl);
 
@@ -21,19 +22,19 @@ export function MapView() {
       zoom: 1,
     });
 
-    const stopCentering = centerOnHome(telemetryStore, map);
-    let stopTracking: (() => void) | undefined;
+    const stopTrackingHome = trackHome(telemetryStore, createHomeLayer(map));
+    let stopTrackingDrone: (() => void) | undefined;
     // Not 'load': that one also waits for basemap tiles, so a slow tile server would hide the drone.
     map.once('style.load', () => {
-      stopTracking = trackDrone(telemetryStore, createDroneLayer(map));
+      stopTrackingDrone = trackDrone(telemetryStore, createDroneLayer(map));
     });
 
     return () => {
-      stopCentering();
-      stopTracking?.();
+      stopTrackingHome();
+      stopTrackingDrone?.();
       map.remove();
     };
   }, []);
 
-  return <div ref={containerRef} className="size-full" />;
+  return <div ref={containerRef} className="size-full bg-muted" />;
 }

@@ -1,4 +1,4 @@
-export type LngLat = [lng: number, lat: number];
+import type { LngLat } from '../lngLat';
 
 // 30 s at 10 Hz
 export const TRAIL_MAX_POINTS = 300;

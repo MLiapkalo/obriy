@@ -1,4 +1,4 @@
-import type { components } from '../api/schema';
+import type { components } from '@/api/schema';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 export type Telemetry = components['schemas']['Telemetry'];

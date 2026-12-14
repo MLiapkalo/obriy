@@ -81,10 +81,18 @@ newest sample; history is M2. Rate: 10 Hz.
   the status indicator. The drone icon and trail turn grey under the same condition.
 - **Trail after a lost link**: the old trail stays visible during the outage; the first sample after the reconnect
   starts a new one, so the map never draws a straight line through places the drone didn't fly.
+- **Layout**: the map fills the page; name and status sit in a card top left, the HUD bottom left. The overlay ignores
+  the pointer, so the map can be dragged through it. A dot next to the link status is green for `live`, grey for
+  `connecting` and `stale`, red for `lost`.
 - **Map**: `maplibre-gl` used directly (bundled from npm, no CDN). Layers: drone icon rotated by heading, trail (last
   30 s = 300 positions), home marker. Centred on home once, at zoom 15, when the first sample with a home arrives; no
-  auto-follow. Basemap: plain background by default; if `VITE_BASEMAP_URL` is set, a raster tile layer from that URL
-  template plus an attribution line.
+  auto-follow. The home marker follows every sample and is hidden while `home` is null. Basemap: plain background by
+  default; if `VITE_BASEMAP_URL` is set, a raster tile layer from that URL template plus an attribution line,
+  with muted colours so the drone and trail stand out.
+- **Colours** come from the shadcn theme tokens in `index.css`: drone, trail and home `--marker` (an orange-red,
+  easy to spot and distinct from the alert red), greyed drone and trail `--muted-foreground`, plain map background
+  `--muted`, status dot `--success`, `--muted-foreground` and `--destructive`. `--marker` and `--success` are our
+  additions to the theme.
 
 ## 3. Contracts
 
@@ -213,6 +221,9 @@ Plain `def`: calling an async generator function returns the iterator without `a
 - **Smoothing between samples** (interpolating the marker between 10 Hz updates): not in M1. Subpixel marker placement
   is smooth enough at the default zoom; steps show when zoomed in. If revisited, interpolate between received
   positions (~0.1 s delay) rather than predict ahead.
+- **`live` before the first sample**: the client sets `live` when the socket opens, not when a sample arrives. If the
+  API accepts connections but sends nothing, each reconnect shows `live` with the old values for about 1 s. Option:
+  stay `connecting` until the first sample.
 - **Vehicle link status** ("API reachable, drone silent"): M5 adds a backend-reported link state; until then the
   client's 5 s forced reconnect would churn in that case.
 - **Drop policy for event messages**: M4 adds a separate path for messages that must not be dropped.

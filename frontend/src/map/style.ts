@@ -1,17 +1,20 @@
 import type { StyleSpecification } from 'maplibre-gl';
+import { themeColor } from './themeColor';
 
-export const LIVE_COLOR = '#c2410c';
-export const GREYED_COLOR = '#8a8f85';
+// Theme tokens from index.css.
+export const MARKER_COLOR = '--marker';
+export const GREYED_COLOR = '--muted-foreground';
 
-const BACKGROUND_COLOR = '#e7e9e4';
 // OpenStreetMap-based tile servers have no tiles beyond this zoom; MapLibre scales the last ones up.
 const BASEMAP_MAX_ZOOM = 19;
+// 0 = original colours, -1 = greyscale.
+const BASEMAP_SATURATION = -0.8;
 
 export function createMapStyle(basemapUrl: string | undefined): StyleSpecification {
   const style: StyleSpecification = {
     version: 8,
     sources: {},
-    layers: [{ id: 'background', type: 'background', paint: { 'background-color': BACKGROUND_COLOR } }],
+    layers: [],
   };
 
   if (basemapUrl) {
@@ -22,7 +25,12 @@ export function createMapStyle(basemapUrl: string | undefined): StyleSpecificati
       maxzoom: BASEMAP_MAX_ZOOM,
       attribution: '© OpenStreetMap contributors',
     };
-    style.layers.push({ id: 'basemap', type: 'raster', source: 'basemap' });
+    style.layers.push({
+      id: 'basemap',
+      type: 'raster',
+      source: 'basemap',
+      paint: { 'raster-saturation': BASEMAP_SATURATION },
+    });
   }
 
   style.sources.trail = {
@@ -34,7 +42,7 @@ export function createMapStyle(basemapUrl: string | undefined): StyleSpecificati
     type: 'line',
     source: 'trail',
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': LIVE_COLOR, 'line-width': 2 },
+    paint: { 'line-color': themeColor(MARKER_COLOR), 'line-width': 2 },
   });
 
   return style;

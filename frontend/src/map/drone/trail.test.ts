@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { appendToTrail, TRAIL_MAX_POINTS, type LngLat } from './trail';
+import type { LngLat } from '../lngLat';
+import { appendToTrail, TRAIL_MAX_POINTS } from './trail';
 
 function trailOf(length: number): LngLat[] {
   return Array.from({ length }, (_, i) => [i, 0]);
