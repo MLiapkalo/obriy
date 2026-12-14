@@ -1,3 +1,3 @@
-from obriy_contracts.telemetry import Telemetry, TelemetryMessage
+from obriy_contracts.telemetry import GeoPoint, Telemetry, TelemetryMessage
 
-__all__ = ["Telemetry", "TelemetryMessage"]
+__all__ = ["GeoPoint", "Telemetry", "TelemetryMessage"]

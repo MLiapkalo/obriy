@@ -100,7 +100,8 @@ newest sample; history is M2. Rate: 10 Hz.
     "groundspeed_mps": 10.0,
     "heading_deg": 118.6,
     "battery_voltage_v": 16.72,
-    "battery_remaining_pct": 97
+    "battery_remaining_pct": 97,
+    "home": { "lat": 50.45, "lon": 30.52 }
   }
 }
 ```
@@ -125,8 +126,11 @@ newest sample; history is M2. Rate: 10 Hz.
 | `heading_deg` | float, 0 ≤ x < 360 | nose direction, clockwise from north |
 | `battery_voltage_v` | float, ≥ 0 | measured volts |
 | `battery_remaining_pct` | int 0..100 \| null | estimate; null when unknown |
+| `home` | `GeoPoint` \| null | launch point, the reference for `alt_rel_m`; null until known |
 
-Units are part of field names. Messages are JSON text frames. Both models reject unknown keys
+`GeoPoint`: `lat` (−90..90) and `lon` (−180..180) in degrees, both required.
+
+Units are part of field names. Messages are JSON text frames. All models reject unknown keys
 (`extra="forbid"`). The models are added to the OpenAPI spec's `components.schemas` (FastAPI does not describe
 WebSockets) by an `ObriyAPI(FastAPI)` subclass overriding `openapi()`, using the serialization-mode schema with
 defaults required (so `type` is non-optional in TS); `just gen-types` emits their TS types and the CI drift check
@@ -174,6 +178,9 @@ Plain `def`: calling an async generator function returns the iterator without `a
 - **Envelope `{type, ts, payload}`** with concrete classes per type (no generic `Envelope[T]`, which produces
   awkward schema names); `Telemetry` stays free of transport fields so M2 can store it as is.
 - **`ts` as integer epoch ms**: unambiguous UTC, native to JS `Date`, cheaper than ISO strings.
+- **Home position in every telemetry sample** (added in task 7) instead of a REST endpoint: home is vehicle state and
+  can change or be unknown (no GPS fix), and a new or reconnected tab gets it with its first message. Costs ~40 bytes
+  per sample; M2 should store it per flight, not per row.
 - **JSON text frames**: ~3 KB/s per client; readability in devtools matters more than size.
 - **Contract models injected into OpenAPI** rather than a second codegen pipeline: one source of TS types, one
   drift check.

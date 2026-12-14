@@ -9,4 +9,5 @@ export const sampleTelemetry: Telemetry = {
   heading_deg: 90,
   battery_voltage_v: 12.4,
   battery_remaining_pct: 80,
+  home: { lat: 50.45, lon: 30.52 },
 };

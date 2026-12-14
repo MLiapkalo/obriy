@@ -75,6 +75,13 @@ export interface components {
             status: "ok" | "degraded";
             checks: components["schemas"]["Checks"];
         };
+        /** GeoPoint */
+        GeoPoint: {
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+        };
         /** Telemetry */
         Telemetry: {
             /** Vehicle Id */
@@ -93,6 +100,7 @@ export interface components {
             battery_voltage_v: number;
             /** Battery Remaining Pct */
             battery_remaining_pct: number | null;
+            home: components["schemas"]["GeoPoint"] | null;
         };
         /** TelemetryMessage */
         TelemetryMessage: {
