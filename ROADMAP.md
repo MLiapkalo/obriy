@@ -213,10 +213,10 @@ Scope:
 
 ## Progress
 
-**Current focus:** M1 — Fake drone on a map; tasks 1–7 done; next: task 8 (close-out).
+**Current focus:** M2 — Flight recording & replay; next: design session.
 
 - [x] M0 — Skeleton
-- [~] M1 — Fake drone on a map
+- [x] M1 — Fake drone on a map
 - [ ] M2 — Flight recording & replay
 - [ ] M3 — Auth & roles
 - [ ] M4 — Missions & commands

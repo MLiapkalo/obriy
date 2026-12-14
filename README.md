@@ -38,6 +38,12 @@ The map has a plain background by default and makes no external requests. To sho
 `VITE_BASEMAP_URL` to a raster tile URL template, e.g. `https://tile.openstreetmap.org/{z}/{x}/{y}.png`: in `.env` for
 `just dev`, or in the shell for `just web-dev`.
 
+### Try it
+
+1. Open a second tab: both show the drone at the same position, because all clients share one telemetry stream.
+2. `docker compose stop api`: both tabs switch to **Link: lost** and grey out the last known values.
+3. `docker compose start api`: both tabs reconnect on their own within about 10 seconds.
+
 ## Development
 
 Running checks on the host needs [uv](https://docs.astral.sh/uv/), [pnpm](https://pnpm.io/) and
