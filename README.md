@@ -9,17 +9,17 @@ mission planning, vehicle commands, flight recording and replay, live video — 
 
 ## Architecture
 
-- `frontend/` — React + TypeScript (Vite), UI from shadcn/ui components on Tailwind CSS (ADR 0002). API types are
-  generated from the API's OpenAPI spec.
-- `services/api/` — FastAPI modular monolith on Postgres (async SQLAlchemy). Currently health endpoints only;
-  domain modules arrive with later milestones.
+- `frontend/` — React + TypeScript (Vite): live map (MapLibre GL JS) with a telemetry HUD, UI from shadcn/ui components
+  on Tailwind CSS (ADR 0002). API types are generated from the API's OpenAPI spec.
+- `services/api/` — FastAPI modular monolith on Postgres (async SQLAlchemy). Currently health endpoints
+  and a telemetry WebSocket fed by a simulated drone; more domain modules arrive with later milestones.
 - `packages/contracts/` — shared message schemas (Pydantic), a uv workspace member used by the API; injected
   into its OpenAPI spec, so the frontend gets their TS types.
 - `infra/` — placeholder for infrastructure config (SITL, MediaMTX).
 - `compose.yaml` — local dev stack: Postgres, API, web.
 - `docs/adr/` — architecture decision records. `docs/milestones/` — per-milestone design docs.
 
-Planned components (vehicle gateway, map, video) are described in [ROADMAP.md](ROADMAP.md).
+Planned components (vehicle gateway, video) are described in [ROADMAP.md](ROADMAP.md).
 
 ## Quick start
 
@@ -29,9 +29,14 @@ Requires Docker with Compose v2.
 just dev    # docker compose up --build --watch
 ```
 
-Open http://localhost:5173. The API is on http://localhost:8000 (`/docs` for OpenAPI).
+Open http://localhost:5173: a simulated drone circles its home position. The API is on http://localhost:8000
+(`/docs` for OpenAPI).
 Defaults need no configuration; to override database credentials or the fake drone's home position
 (`FAKE_HOME_LAT` / `FAKE_HOME_LON`, the centre of its circle), copy `.env.example` to `.env`.
+
+The map has a plain background by default and makes no external requests. To show OpenStreetMap-based tiles, set
+`VITE_BASEMAP_URL` to a raster tile URL template, e.g. `https://tile.openstreetmap.org/{z}/{x}/{y}.png`: in `.env` for
+`just dev`, or in the shell for `just web-dev`.
 
 ## Development
 

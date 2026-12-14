@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { TelemetryClient } from './client';
-import { telemetryStore } from './store';
+import { telemetryStore } from '../store';
 
 const telemetryClient = new TelemetryClient('/api/ws/telemetry', telemetryStore);
 

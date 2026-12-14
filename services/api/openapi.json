@@ -141,6 +141,29 @@
         ],
         "title": "ReadinessResponse"
       },
+      "GeoPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "lat": {
+            "maximum": 90,
+            "minimum": -90,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180,
+            "minimum": -180,
+            "title": "Lon",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "GeoPoint",
+        "type": "object"
+      },
       "Telemetry": {
         "additionalProperties": false,
         "properties": {
@@ -192,6 +215,16 @@
               }
             ],
             "title": "Battery Remaining Pct"
+          },
+          "home": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeoPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -202,7 +235,8 @@
           "groundspeed_mps",
           "heading_deg",
           "battery_voltage_v",
-          "battery_remaining_pct"
+          "battery_remaining_pct",
+          "home"
         ],
         "title": "Telemetry",
         "type": "object"

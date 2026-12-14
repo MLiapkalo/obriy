@@ -1,7 +1,7 @@
 import { useStore } from 'zustand';
 import { Card, CardContent } from '@/components/ui/card';
 import { formatAltitude, formatBatteryPercent, formatHeading, formatSpeed, formatVoltage, NO_VALUE } from './format';
-import { telemetryStore, type Telemetry } from './store';
+import { isLinkDown, telemetryStore, type Telemetry } from '../store';
 
 type HudItemProps = {
   label: string;
@@ -17,13 +17,13 @@ const ITEMS: HudItemProps[] = [
 ];
 
 export function Hud() {
-  const greyed = useStore(telemetryStore, (state) => state.status === 'lost' || state.status === 'connecting');
+  const greyed = useStore(telemetryStore, (state) => isLinkDown(state.status));
 
   return (
-    <section aria-label="Telemetry" data-greyed={greyed} className="transition-opacity data-[greyed=true]:opacity-40">
+    <section aria-label="Telemetry" data-greyed={greyed} className="group/hud">
       <Card size="sm" className="w-fit">
         <CardContent>
-          <dl className="flex gap-6 tabular-nums">
+          <dl className="flex gap-6 tabular-nums transition-opacity group-data-[greyed=true]/hud:opacity-40">
             {ITEMS.map((item) => (
               <HudItem key={item.label} {...item} />
             ))}

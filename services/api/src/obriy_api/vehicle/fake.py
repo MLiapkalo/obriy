@@ -3,7 +3,7 @@ import math
 import time
 from collections.abc import AsyncIterator
 
-from obriy_contracts import Telemetry
+from obriy_contracts import GeoPoint, Telemetry
 
 RADIUS_M = 200.0
 M_PER_DEG_LAT = 111_320.0
@@ -51,4 +51,5 @@ class FakeVehicle:
             # BATTERY_FULL_V - BATTERY_EMPTY_V is a width of range between empty and full
             battery_voltage_v=BATTERY_EMPTY_V + (BATTERY_FULL_V - BATTERY_EMPTY_V) * pct / BATTERY_FULL_PCT,
             battery_remaining_pct=round(pct),
+            home=GeoPoint(lat=self.home_lat, lon=self.home_lon),
         )

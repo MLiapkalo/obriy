@@ -16,6 +16,7 @@ def valid_telemetry() -> dict[str, object]:
         "heading_deg": 118.6,
         "battery_voltage_v": 16.72,
         "battery_remaining_pct": 97,
+        "home": {"lat": 50.45, "lon": 30.52},
     }
 
 
@@ -58,11 +59,25 @@ def test_negative_ts_rejected() -> None:
         ("lat", -90),
         ("battery_remaining_pct", None),
         ("battery_remaining_pct", 0),
+        ("home", None),
     ],
 )
 def test_boundary_values_accepted(field: str, value: object) -> None:
     t = Telemetry.model_validate({**valid_telemetry(), field: value})
     assert getattr(t, field) == value
+
+
+@pytest.mark.parametrize(
+    ("home", "loc"),
+    [
+        pytest.param({"lat": 50.45}, ("home", "lon"), id="missing_lon"),
+        pytest.param({"lat": 91, "lon": 30.52}, ("home", "lat"), id="lat_out_of_range"),
+    ],
+)
+def test_invalid_home_rejected(home: object, loc: tuple[str, ...]) -> None:
+    with pytest.raises(ValidationError) as exc_info:
+        Telemetry.model_validate({**valid_telemetry(), "home": home})
+    assert exc_info.value.errors()[0]["loc"] == loc
 
 
 def test_unknown_field_rejected() -> None:

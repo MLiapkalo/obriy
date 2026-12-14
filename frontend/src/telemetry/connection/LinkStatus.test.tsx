@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { LinkStatus } from './LinkStatus';
-import { telemetryStore, type LinkStatus as LinkStatusType } from './store';
+import { telemetryStore, type LinkStatus as LinkStatusType } from '../store';
 
 describe('LinkStatus', () => {
   beforeEach(() => {

@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { components } from '../api/schema';
-import { renderWithQueryClient } from '../test/render';
+import type { components } from '@/api/schema';
+import { renderWithQueryClient } from '@/test/render';
 import { HealthStatus } from './HealthStatus';
 
 type Readiness = components['schemas']['ReadinessResponse'];

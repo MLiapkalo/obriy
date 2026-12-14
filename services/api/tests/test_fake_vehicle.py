@@ -3,7 +3,7 @@ import math
 import pytest
 
 from obriy_api.vehicle.fake import RADIUS_M, SPEED_MPS, FakeVehicle
-from obriy_contracts import Telemetry
+from obriy_contracts import GeoPoint, Telemetry
 
 HOME_LAT, HOME_LON = 50.45, 30.52
 QUARTER_LAP_S = math.pi * RADIUS_M / (2 * SPEED_MPS)
@@ -30,6 +30,13 @@ def test_state_at_position_and_heading(vehicle: FakeVehicle, t: float, lat: floa
     assert s.lat == pytest.approx(lat, abs=1e-6)
     assert s.lon == pytest.approx(lon, abs=1e-6)
     assert s.heading_deg == pytest.approx(heading, abs=0.01)
+
+
+def test_home_stays_fixed_while_flying(vehicle: FakeVehicle) -> None:
+    home = GeoPoint(lat=HOME_LAT, lon=HOME_LON)
+
+    assert vehicle.state_at(0.0).home == home
+    assert vehicle.state_at(QUARTER_LAP_S).home == home
 
 
 @pytest.mark.parametrize(

@@ -11,9 +11,9 @@ and in a HUD, and survives the backend going away.
 Demo, from a clean clone:
 
 1. `just dev` → open `http://localhost:5173` → a drone icon flies a 200 m circle around home (Kyiv by default),
-   leaving a trail; the HUD shows altitude, speed, heading and battery, updating 10×/s; status shows **Link OK**.
+   leaving a trail; the HUD shows altitude, speed, heading and battery, updating 10×/s; status shows **Link: live**.
 2. Open a second tab → both tabs show the drone at the same position.
-3. `docker compose stop api` → within ~1 s both tabs show **Link lost**, last known values greyed out.
+3. `docker compose stop api` → within ~1 s both tabs show **Link: lost**, last known values greyed out.
    `docker compose start api` → both tabs reconnect within ~10 s, without a page reload.
 
 ## 2. Design
@@ -78,11 +78,21 @@ newest sample; history is M2. Rate: 10 Hz.
   The map component renders once; an effect uses `store.subscribe` to move the marker (`setLngLat([lon, lat])`,
   rotation = heading) and update the trail source. Last known values stay visible; the HUD greys them while `lost`
   or `connecting` (a retry after a loss passes through `connecting`), not while `stale` — a short freeze shows in
-  the status indicator.
-- **Map**: `maplibre-gl` used directly (bundled from npm, no CDN). Layers: drone icon rotated by heading, trail
-  (last 30 s = 300 positions), home marker. Starts centred on home at zoom ~16, no auto-follow. Basemap: plain
-  background by default; if `VITE_BASEMAP_URL` is set, a raster tile layer from that URL template plus an
-  attribution line.
+  the status indicator. The drone icon and trail turn grey under the same condition.
+- **Trail after a lost link**: the old trail stays visible during the outage; the first sample after the reconnect
+  starts a new one, so the map never draws a straight line through places the drone didn't fly.
+- **Layout**: the map fills the page; name and status sit in a card top left, the HUD bottom left. The overlay ignores
+  the pointer, so the map can be dragged through it. A dot next to the link status is green for `live`, grey for
+  `connecting` and `stale`, red for `lost`.
+- **Map**: `maplibre-gl` used directly (bundled from npm, no CDN). Layers: drone icon rotated by heading, trail (last
+  30 s = 300 positions), home marker. Centred on home once, at zoom 15, when the first sample with a home arrives; no
+  auto-follow. The home marker follows every sample and is hidden while `home` is null. Basemap: plain background by
+  default; if `VITE_BASEMAP_URL` is set, a raster tile layer from that URL template plus an attribution line,
+  with muted colours so the drone and trail stand out.
+- **Colours** come from the shadcn theme tokens in `index.css`: drone, trail and home `--marker` (an orange-red,
+  easy to spot and distinct from the alert red), greyed drone and trail `--muted-foreground`, plain map background
+  `--muted`, status dot `--success`, `--muted-foreground` and `--destructive`. `--marker` and `--success` are our
+  additions to the theme.
 
 ## 3. Contracts
 
@@ -100,7 +110,8 @@ newest sample; history is M2. Rate: 10 Hz.
     "groundspeed_mps": 10.0,
     "heading_deg": 118.6,
     "battery_voltage_v": 16.72,
-    "battery_remaining_pct": 97
+    "battery_remaining_pct": 97,
+    "home": { "lat": 50.45, "lon": 30.52 }
   }
 }
 ```
@@ -125,8 +136,11 @@ newest sample; history is M2. Rate: 10 Hz.
 | `heading_deg` | float, 0 ≤ x < 360 | nose direction, clockwise from north |
 | `battery_voltage_v` | float, ≥ 0 | measured volts |
 | `battery_remaining_pct` | int 0..100 \| null | estimate; null when unknown |
+| `home` | `GeoPoint` \| null | launch point, the reference for `alt_rel_m`; null until known |
 
-Units are part of field names. Messages are JSON text frames. Both models reject unknown keys
+`GeoPoint`: `lat` (−90..90) and `lon` (−180..180) in degrees, both required.
+
+Units are part of field names. Messages are JSON text frames. All models reject unknown keys
 (`extra="forbid"`). The models are added to the OpenAPI spec's `components.schemas` (FastAPI does not describe
 WebSockets) by an `ObriyAPI(FastAPI)` subclass overriding `openapi()`, using the serialization-mode schema with
 defaults required (so `type` is non-optional in TS); `just gen-types` emits their TS types and the CI drift check
@@ -174,12 +188,17 @@ Plain `def`: calling an async generator function returns the iterator without `a
 - **Envelope `{type, ts, payload}`** with concrete classes per type (no generic `Envelope[T]`, which produces
   awkward schema names); `Telemetry` stays free of transport fields so M2 can store it as is.
 - **`ts` as integer epoch ms**: unambiguous UTC, native to JS `Date`, cheaper than ISO strings.
+- **Home position in every telemetry sample** (added in task 7) instead of a REST endpoint: home is vehicle state and
+  can change or be unknown (no GPS fix), and a new or reconnected tab gets it with its first message. Costs ~40 bytes
+  per sample; M2 should store it per flight, not per row.
 - **JSON text frames**: ~3 KB/s per client; readability in devtools matters more than size.
 - **Contract models injected into OpenAPI** rather than a second codegen pipeline: one source of TS types, one
   drift check.
 - **`TelemetryClient` class + Zustand** instead of the roadmap's "`useTelemetry` hook with reconnect": one
   connection per app, tests without React, no StrictMode double-connect. TanStack Query stays for REST.
 - **Map updates bypass React rendering** (`store.subscribe` → MapLibre calls); only HUD/status re-render.
+- **The map sits in an error boundary** (added in task 7): MapLibre throws when WebGL2 is unavailable, and an uncaught
+  error would remove the whole UI. The HUD and link status stay usable; the map area shows "Map unavailable".
 - **UI components: shadcn/ui on Tailwind** (added in task 6; HUD in a `Card`, link status as a `Badge`): see ADR 0002.
 - **Basemap: plain by default, optional online raster via `VITE_BASEMAP_URL`.** Keeps the no-internet rule by
   default; self-hosted offline tiles (PMTiles) stay in M7.
@@ -194,13 +213,17 @@ Plain `def`: calling an async generator function returns the iterator without `a
 | 4 | WS endpoint `/api/ws/telemetry` (TaskGroup send/receive, unsubscribe in `finally`); Vite proxy `ws: true` | `TestClient` + scripted vehicle: two clients receive the same messages, disconnect removes the subscription; messages visible in browser devtools | ✅ [#12](https://github.com/MLiapkalo/obriy/pull/12) |
 | 5 | `TelemetryClient` + Zustand store + status indicator + `useTelemetryConnection()` | Vitest with fake timers and fake WebSocket: backoff grows/caps/resets, stale after 1 s, forced reconnect after 5 s; demo step 3 | ✅ [#13](https://github.com/MLiapkalo/obriy/pull/13) |
 | 6 | HUD: altitude, speed, heading, battery via selectors; greyed while `lost` or `connecting` | Component test: store values render; greyed state | ✅ [#14](https://github.com/MLiapkalo/obriy/pull/14) |
-| 7 | Map: `maplibre-gl`, rotated drone icon, 30 s trail, home marker, optional `VITE_BASEMAP_URL` raster layer + attribution | Unit test for trail logic (append, keep last 300); demo steps 1–2 | |
+| 7 | Map: `maplibre-gl`, rotated drone icon, 30 s trail, home marker, optional `VITE_BASEMAP_URL` raster layer + attribution | Unit test for trail logic (append, keep last 300); demo steps 1–2 | ✅ [#16](https://github.com/MLiapkalo/obriy/pull/16) |
 | 8 | Close-out: README (env vars, demo), retro, tick ROADMAP | Demo passes from a fresh clone | |
 
 ## 6. Open questions
 
-- **Smoothing between samples** (interpolating the marker between 10 Hz updates): not in M1; revisit if motion looks
-  jumpy.
+- **Smoothing between samples** (interpolating the marker between 10 Hz updates): not in M1. Subpixel marker placement
+  is smooth enough at the default zoom; steps show when zoomed in. If revisited, interpolate between received
+  positions (~0.1 s delay) rather than predict ahead.
+- **`live` before the first sample**: the client sets `live` when the socket opens, not when a sample arrives. If the
+  API accepts connections but sends nothing, each reconnect shows `live` with the old values for about 1 s. Option:
+  stay `connecting` until the first sample.
 - **Vehicle link status** ("API reachable, drone silent"): M5 adds a backend-reported link state; until then the
   client's 5 s forced reconnect would churn in that case.
 - **Drop policy for event messages**: M4 adds a separate path for messages that must not be dropped.
