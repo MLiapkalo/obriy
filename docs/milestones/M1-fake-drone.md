@@ -1,6 +1,6 @@
 # M1 — A fake drone flying on a map
 
-- Status: In progress
+- Status: Done
 - Branch prefix: `m1/`
 
 ## 1. Goal and demo
@@ -68,8 +68,8 @@ newest sample; history is M2. Rate: 10 Hz.
   timer; writes into a Zustand store. Testable without React.
 - **`useTelemetryConnection()`**: called once in `App`; its effect calls `client.start()` / `client.stop()`.
 - **Status**: `connecting` (opening, or open with no sample yet) · `live` (samples arriving) · `stale` (was live,
-  no message > 1 s) · `lost` (closed, retry scheduled). After 5 s of silence the client closes the socket and reconnects (catches
-  half-open connections). Staleness uses the browser's receive time, never `ts` (clock skew).
+  no message > 1 s) · `lost` (closed, retry scheduled). After 5 s of silence the client closes the socket and
+  reconnects (catches half-open connections). Staleness uses the browser's receive time, never `ts` (clock skew).
 - **Silence watchdog**: one timer per socket, armed in `connect()` and re-armed on every message; phase 1 (1 s)
   sets `stale` only if `live`, phase 2 (5 s total) forces the reconnect. Arming at `connect()` rather than `open`
   also cuts a socket stuck in the handshake (server frozen) after 5 s.
@@ -217,7 +217,7 @@ Plain `def`: calling an async generator function returns the iterator without `a
 | 5 | `TelemetryClient` + Zustand store + status indicator + `useTelemetryConnection()` | Vitest with fake timers and fake WebSocket: backoff grows/caps/resets, stale after 1 s, forced reconnect after 5 s; demo step 3 | ✅ [#13](https://github.com/MLiapkalo/obriy/pull/13) |
 | 6 | HUD: altitude, speed, heading, battery via selectors; greyed while `lost` or `connecting` | Component test: store values render; greyed state | ✅ [#14](https://github.com/MLiapkalo/obriy/pull/14) |
 | 7 | Map: `maplibre-gl`, rotated drone icon, 30 s trail, home marker, optional `VITE_BASEMAP_URL` raster layer + attribution | Unit test for trail logic (append, keep last 300); demo steps 1–2 | ✅ [#16](https://github.com/MLiapkalo/obriy/pull/16) |
-| 8 | Close-out: README (env vars, demo), retro, tick ROADMAP | Demo passes from a fresh clone | |
+| 8 | Close-out: `live` on the first sample, README (env vars, demo), retro, tick ROADMAP | Demo passes from a fresh clone | ✅ [#17](https://github.com/MLiapkalo/obriy/pull/17), [#18](https://github.com/MLiapkalo/obriy/pull/18) |
 
 ## 6. Open questions
 
@@ -226,8 +226,37 @@ Plain `def`: calling an async generator function returns the iterator without `a
   positions (~0.1 s delay) rather than predict ahead.
 - **Vehicle link status** ("API reachable, drone silent"): M5 adds a backend-reported link state; until then the
   client's 5 s forced reconnect would churn in that case.
+- **Backoff reset when the API accepts and then closes the socket** (e.g. if M3 rejects a login after
+  `accept()`): `open` resets the attempt counter and the close arrives before the watchdog, so a tab retries every 0–0.5 s without slowing down.
+  Option: reset on the first sample; a tab may then notice a recovered drone up to ~10 s later.
+- **Link state for screen readers**: the greyed HUD is a visual cue only, and the status text is a live region that
+  announces `connecting` and `lost` again on every retry during an outage.
 - **Drop policy for event messages**: M4 adds a separate path for messages that must not be dropped.
 
 ## 7. As built / retro
 
-_Filled at close-out._
+Built 2026-10-11 → 2026-12-14 in eleven PRs (#8–#18); demo passed from a fresh clone. With `docker compose stop api`
+both tabs showed **Link: lost** after ~0.2 s; after `start api` they were live again after 2.6–7.3 s.
+
+**Deviations from and additions to the design** (details in §2–§4):
+- `home` added to `Telemetry` in task 7: the map needs the launch point, and the original contract had no way to
+  send it.
+- `live` starts with the first sample instead of the open socket.
+- The HUD greys out on `connecting` as well as `lost`, because every retry during an outage passes through it.
+- The watchdog starts in `connect()`, not on `open`, so it also covers a handshake that never completes.
+- The trail restarts after a reconnect instead of drawing a straight line across the gap.
+- UI built on shadcn/ui and Tailwind, decided in task 6 (ADR 0002); the design had not covered styling.
+- Error boundary around the map, so the HUD and link status survive a browser without WebGL2.
+
+**What went well:**
+- Pure `state_at(t)` and the `VehicleLink` protocol: flight maths is tested without sleeping, and tests swap in
+  scripted and failing vehicles without touching the reader.
+- `TelemetryClient` outside React: backoff, staleness and reconnects are covered with fake timers and a fake socket.
+- Generated types carried the late `home` field from the Pydantic model to the map code; the drift check covered it.
+
+**What to change:**
+- Check contracts against every consumer during design. Walking through the map screen would have shown that `home`
+  was missing.
+- Define each status by what has been observed, and list its failure cases in the design. "Open, messages arriving"
+  left open what to show before the first message.
+- Settle cross-cutting frontend choices (styling, component library) before the first task that needs them.
